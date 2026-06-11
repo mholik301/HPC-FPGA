@@ -1,0 +1,3 @@
+INFO: [VRFC 10-163] Analyzing VHDL file "C:/urs/URSLAB4_2/program.vhd" into library xil_defaultlib
+INFO: [VRFC 10-3107] analyzing entity 'program'
+INFO: [VRFC 10-3107] analyzing entity 'jtag_loader_6'

@@ -1,0 +1,13 @@
+>>> from machine import Pin
+>>> led=Pin(488,Pin.OUT)
+>>> led.value(1)
+>>> led.value(0)
+
+from utime import sleep
+
+
+>>> for i in range(0,10):
+...     print(i)
+...     led.value(i%2==0)
+...     sleep(1)
+

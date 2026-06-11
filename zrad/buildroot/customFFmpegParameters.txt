@@ -1,0 +1,4 @@
+
+./custom ffmpeg parameters:
+--enable-gpl --enable-nonfree --enable-libx264 --enable-encoder=libx264 --enable-decoder=h264 --enable-muxer=h264 --enable-demuxer=h264 --enable-parser=h264
+

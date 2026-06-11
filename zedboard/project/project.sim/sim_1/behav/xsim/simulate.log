@@ -1,0 +1,5 @@
+Vivado Simulator 2020.2
+Time resolution is 1 ps
+Failure: Poslali ste prosjecnu vrijednost svih ulaznih podataka prije nego sto ste izracunali sve vrijednosti pomicnog prosjeka!
+Time: 152690 ns  Iteration: 1  Process: /system_testbench/output_ports  File: C:/urs/URSLAB4_2/system_testbench.vhd
+$finish called at time : 152690 ns : File "C:/urs/URSLAB4_2/system_testbench.vhd" Line 206

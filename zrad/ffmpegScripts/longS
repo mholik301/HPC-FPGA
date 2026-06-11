@@ -1,0 +1,109 @@
+#!/bin/bash
+
+
+
+#notes:
+#sudo chmod a+x pilotDecodeS
+
+#` = AltGr+7
+
+#now=`date`
+#echo "Current time: $now"
+
+#ffmpeg -report -benchmark -hide_banner -i "$i" "outputs/${name}.mov" #for saving ffmpeg output
+
+#>grep MemTotal /proc/meminfo #get available RAM
+#MemTotal:          27808 kB
+
+
+echo "-------- pilotDecode --------"
+now=`date`
+echo "pilotDecode start time: $now"
+
+echo "-------- pilotDecode --------" >> pilotDecode.txt
+echo "pilotDecode start time: $now" >> pilotDecode.txt
+
+for i in *.mkv;
+  do name=`echo "$i" | cut -d'.' -f1`
+
+  echo; echo; echo "-------- $name --------"; echo
+
+  echo >> pilotDecode.txt; echo >> pilotDecode.txt
+  echo "-------- $name --------" >> pilotDecode.txt ; echo >> pilotDecode.txt
+
+  start=`date`
+  echo "$name Start: $start"
+  echo "$name Start: $start" >> pilotDecode.txt
+
+  (time ffmpeg -benchmark -loglevel verbose -hide_banner -i "$i" -f null -) 2>&1 | tee -a pilotDecode.txt
+
+  end=`date`
+  echo "$name End: $end"
+  echo "$name End: $End" >> pilotDecode.txt
+
+done
+
+
+
+
+
+echo "-------- pilotEncode --------"
+now=`date`
+echo "pilotEncode start time: $now"
+
+echo "-------- pilotEncode --------" >> pilotEncode.txt
+echo "pilotEncode start time: $now" >> pilotEncode.txt
+
+
+
+for i in *.mkv;
+  do name=`echo "$i" | cut -d'.' -f1`
+
+  echo; echo; echo "-------- $name --------"; echo
+
+  echo >> pilotEncode.txt; echo >> pilotEncode.txt
+  echo "-------- $name --------" >> pilotEncode.txt ; echo >> pilotEncode.txt
+
+  start=`date`
+  echo "$name Start: $start"
+  echo "$name Start: $start" >> pilotEncode.txt
+
+  (time ffmpeg -benchmark -loglevel verbose -hide_banner -i "$i" -map 0:v:0 -c:v libx264 -f null -) 2>&1 | tee -a pilotEncode.txt
+
+  end=`date`
+  echo "$name End: $end"
+  echo "$name End: $End" >> pilotEncode.txt
+
+done
+
+
+
+
+echo "-------- pilotEncodeMux --------"
+now=`date`
+echo "pilotEncodeMux start time: $now"
+
+echo "-------- pilotEncodeMux --------" >> pilotEncodeMux.txt
+echo "pilotEncodeMux start time: $now" >> pilotEncodeMux.txt
+
+for i in *.mkv;
+  do name=`echo "$i" | cut -d'.' -f1`
+
+  echo; echo; echo "-------- $name --------"; echo
+
+  echo >> pilotEncodeMux.txt; echo >> pilotEncodeMux.txt
+  echo "-------- $name --------" >> pilotEncodeMux.txt ; echo >> pilotEncodeMux.txt
+
+  start=`date`
+  echo "$name Start: $start"
+  echo "$name Start: $start" >> pilotEncodeMux.txt
+
+  (yes | time ffmpeg -benchmark -loglevel verbose -hide_banner -i "$i" -map 0:v:0 -c:v libx264 -f mp4 /dev/null) 2>&1 | tee -a pilotEncodeMux.txt
+
+  end=`date`
+  echo "$name End: $end"
+  echo "$name End: $End" >> pilotEncodeMux.txt
+
+done
+
+

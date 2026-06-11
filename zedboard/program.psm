@@ -1,0 +1,101 @@
+		CONSTANT inputCardn, 32 ; 50 ulaza == 0x32
+
+		CONSTANT movavgInpA, 00
+		CONSTANT movavgOutA, 01
+		CONSTANT movavgRstA, 02
+
+		CONSTANT inputA, 10
+		CONSTANT outputA, 20
+		CONSTANT gAvgA, 30
+		CONSTANT minA, 40
+		CONSTANT maxA, 50
+
+		NAMEREG s0, cntR ; brojac glavne petlje
+		NAMEREG s1, inpR ; registar u koji citamo nove podatke
+		NAMEREG s2, movavgR ; registar u koji ucitavamo kotrljajuce prosjeke
+		NAMEREG s3, sumR ; registar u kojem sumiramo sve ulazne podatke
+		NAMEREG s4, minR ; registar u kojem cuvamo min
+		NAMEREG s5, maxR ; registar u kojem cuvamo max
+		
+		
+		NAMEREG s7, dividend 		; preserved
+		NAMEREG s8, divisor 		; preserved
+		NAMEREG s9, quotient 		; preserved
+		NAMEREG sA, remainder 		; modified
+		NAMEREG sB, bit_mask 		; used to test bits in dividend,
+									; one-hot encoded, modified
+		
+		ADDRESS 000 ; Programs always start at reset vector 0		
+		JUMP BEGIN
+
+
+
+; Divide Routine (8-bit / 8-bit = 8-bit result, remainder)
+; ==================================================
+; Shift and subtract algorithm
+; Ref: https://www.xilinx.com/support/documentation/ip_documentation/ug129.pdf
+
+div_8by8: 
+		LOAD remainder, 00 			; clear remainder
+		LOAD bit_mask, 80 			; start with most-significant bit (msb)
+div_loop: 
+		TEST dividend, bit_mask 	; test bit, set CARRY if bit is '1'
+		SLA remainder 				; shift CARRY into lsb of remainder
+		SL0 quotient 				; shift quotient left (multiply by 2)
+		;
+		COMPARE remainder, divisor 	; is remainder > divisor?
+		JUMP C, no_sub 				; if divisor is greater, continue to next bit
+		SUB remainder, divisor 		; if remainder > divisor, then subtract
+		ADD quotient, 01 			; add one to quotient
+no_sub: 
+		SR0 bit_mask 				; shift to examine next bit position
+		JUMP NZ, div_loop 			; if bit_mask=0, then all bits examined
+		RETURN
+
+
+
+
+; Main
+; ==================================================
+
+BEGIN:
+		LOAD cntR, inputCardn
+		
+
+LOOP1:	INPUT inpR, inputA 			; UNP_BVJ adr == 0x10, ucitamo sljedeci ulazni podatak
+
+		OUTPUT inpR, movavgInpA 	; posaljemo ga u sklop za izracun kotrljajuceg prosjeka
+		
+		LOAD dividend, inpR			; djeljenik = podatak
+		LOAD divisor, inputCardn	; djelitelj = 50 == 0x32
+		CALL div_8by8
+		ADD sumR, quotient 			; sum += podatak/50
+		
+		COMPARE minR, inpR 			; ako je minR > inpR C == 0
+		JUMP NC, NOTMIN 			; ako je minR < inpR preskoci pospremanje inpR u minR
+		LOAD minR, inpR 			; inace minR = inpR
+		
+NOTMIN:	COMPARE maxR, inpR 			; ako je maxR > inpR C == 0
+		JUMP C, NOTMAX 				; ako je maxR > inpR preskoci pospremanje inpR u maxR
+		LOAD maxR, inpR 			; inace maxR = inpR
+		
+NOTMAX:	INPUT movavgR, movavgOutA	; ucitamo izlaz sklopa za izracun kotrljajuceg prosjeka
+		COMPARE movavgR, 00			; if movavg == 0x00 Z == 1
+		JUMP Z, AnRDY
+		OUTPUT movavgR, outputA		; if movavg.read() != 0x00: output.push(movavg.read())
+		
+		;brojanje iteracija umjesto gledanje prosjeka. Mslm da nije potrebno jer prosjek >0 ako su svi brojevi >0
+		;COMPARE cntR, 30			; if cntR > 47 C == 0
+		;JUMP NC, AnRDY
+
+AnRDY:	SUB cntR, 01				; cnt -= 1
+		JUMP NZ, LOOP1				; if cnt > 0 then jump to loop1
+		
+; petlja je gotova
+
+		OUTPUT sumR, gAvgA
+		OUTPUT minR, minA
+		OUTPUT maxR, maxA
+
+END:
+		JUMP END					; halt

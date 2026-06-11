@@ -1,0 +1,9 @@
+# compile vhdl design source files
+vhdl xil_defaultlib  \
+"../../../../../kcpsm6.vhd" \
+"../../../../../movavg4.vhd" \
+"../../../../../program.vhd" \
+"../../../../../system_testbench.vhd" \
+
+# Do not sort compile order
+nosort

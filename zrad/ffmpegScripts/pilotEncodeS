@@ -1,0 +1,10 @@
+#!/bin/bash
+for i in *.mkv;
+  do name=`echo "$i" | cut -d'.' -f1`
+  echo; echo; echo "-------- $name --------"; echo
+  echo >> pilotEncode.txt; echo >> pilotEncode.txt
+  echo "-------- $name --------" >> pilotEncode.txt ; echo >> pilotEncode.txt
+  (time ffmpeg -benchmark -loglevel verbose -hide_banner -i "$i" -map 0:v:0 -c:v libx264 -f null -) 2>&1 | tee -a pilotEncode.txt
+done
+
+
